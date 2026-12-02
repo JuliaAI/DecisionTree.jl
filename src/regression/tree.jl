@@ -87,10 +87,8 @@ function _split!(
     if (
         min_samples_leaf * 2 > n_samples ||
         min_samples_split > n_samples ||
-        max_depth <= node.depth
-        # equivalent to old_purity > -1e-7
-        ||
-        tsum * node.label > -1e-7 * wsum + tssq
+        max_depth <= node.depth ||
+        all(==(Yf[1]), @view Yf[1:n_samples])
     )
         # TODO : Add Wf[1:n_samples] to this thing
         node.is_leaf = true
