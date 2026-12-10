@@ -201,14 +201,14 @@
     @test sum(f1[1:2]) < 0.25 # About 0.1% will fail among different rng
     @test abs(f1[4] - f1[3]) < 0.35 # About 1% will fail among different rng
 
-    model, coeffs = build_adaboost_stumps(y, X, 10; rng=StableRNG(1))
-    # sklearn:
-    # model = AdaBoostClassifier(base_estimator = DecisionTreeClassifier(max_depth = 1, criterion = 'entropy'),
-    #                           algorithm = 'SAMME', n_estimators = 10, random_state = 1)
-    # model.fit(X, y)
+    # Use 50, 40, and 30 flowers per class for AdaBoost. With equal class counts,
+    # tied stump predictions depend on the order in which classes are encoded.
+    boost_rows = vcat(1:50, 51:90, 101:130)
+    model, coeffs = build_adaboost_stumps(
+        y[boost_rows], X[boost_rows, :], 10; rng=StableRNG(1)
+    )
     f1 = impurity_importance(model, coeffs)
-    @test sum(f1[1:2]) < 0.1            # Very Stable
-    @test 0.35 < (f1[3] - f1[4]) < 0.45 # Very Stable
+    @test isapprox(f1, [0.11, 0, 0.48, 0.41]; atol=0.01)
     # regressor
     y2 = repeat([1.0, 2.0, 3.0]; inner=50)
     model = build_forest(y2, X, 0, 100, 0.7, 2; rng=StableRNG(100))
@@ -227,12 +227,10 @@
     f1 = impurity_importance(model)
     @test argmax(f1) == 3
 
-    model, coeffs = build_adaboost_stumps(y, X, 10; rng=StableRNG(1))
-    # sklearn:
-    # model = AdaBoostClassifier(base_estimator = DecisionTreeClassifier(max_depth = 1, criterion = 'entropy'),
-    #                           algorithm = 'SAMME', n_estimators = 10, random_state = 1)
-    # model.fit(X, y)
-    @test 0.85 < split_importance(model, coeffs)[3] < 0.95 # Very Stable
+    model, coeffs = build_adaboost_stumps(
+        y[boost_rows], X[boost_rows, :], 10; rng=StableRNG(1)
+    )
+    @test split_importance(model, coeffs) ≈ [0, 0, 1]
 
     # regressor
     model = build_forest(y2, X, 0, 100, 0.7, 2; rng=StableRNG(100))
