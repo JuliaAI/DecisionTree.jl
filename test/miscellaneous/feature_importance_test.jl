@@ -208,7 +208,9 @@
         y[boost_rows], X[boost_rows, :], 10; rng=StableRNG(1)
     )
     f1 = impurity_importance(model, coeffs)
-    @test isapprox(f1, [0.11, 0, 0.48, 0.41]; atol=0.01)
+    # Minimizing weighted misclassification with StableRNG(1) selects features
+    # 4, 3, 4, 3, 4, 3, 3, 3, 1, 4. Sum the SAMME weights by feature and normalize.
+    @test isapprox(f1, [0.10833400, 0, 0.48383533, 0.40783066]; atol=1e-6)
     # regressor
     y2 = repeat([1.0, 2.0, 3.0]; inner=50)
     model = build_forest(y2, X, 0, 100, 0.7, 2; rng=StableRNG(100))
@@ -230,6 +232,7 @@
     model, coeffs = build_adaboost_stumps(
         y[boost_rows], X[boost_rows, :], 10; rng=StableRNG(1)
     )
+    # Without petal width, petal length minimizes weighted error in every round.
     @test split_importance(model, coeffs) ≈ [0, 0, 1]
 
     # regressor
