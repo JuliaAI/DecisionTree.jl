@@ -210,6 +210,8 @@
     f1 = impurity_importance(model, coeffs)
     # Minimizing weighted misclassification with StableRNG(1) selects features
     # 4, 3, 4, 3, 4, 3, 3, 3, 1, 4. Sum the SAMME weights by feature and normalize.
+    # For the NumPy derivation and scikit-learn comparison, see
+    # https://github.com/JuliaAI/DecisionTree.jl/pull/239#issuecomment-7602412728
     @test isapprox(f1, [0.10833400, 0, 0.48383533, 0.40783066]; atol=1e-6)
     # regressor
     y2 = repeat([1.0, 2.0, 3.0]; inner=50)
