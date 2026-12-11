@@ -125,3 +125,14 @@
     preds = apply_tree(model, features)
     @test typeof(preds) == Vector{Float16}
 end # @testset
+
+@testset "Small regression targets" begin
+    features = reshape(1:32, :, 1)
+    labels = repeat([0.0, 2.0^-14]; inner=16)
+    model = build_tree(labels, features)
+    @test length(model) == 2
+    @test apply_tree(model, features) == labels
+
+    @test length(build_tree(fill(0.03, 32), features)) == 1
+    @test length(build_tree(labels, features, 0, -1, 5, 2, 1e-7)) == 1
+end
