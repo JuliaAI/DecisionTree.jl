@@ -83,7 +83,10 @@ is_leaf(n::Node) = false
 _zero(::Type{String}) = ""
 _zero(x::Any) = zero(x)
 function convert(::Type{Node{S,T}}, lf::Leaf{T}) where {S,T}
-    Node(0, _zero(S), lf, Leaf(_zero(T), [_zero(T)]))
+    # The right leaf is a dummy (never reached, since `featid == 0` always
+    # returns the left leaf). Use `lf.majority` rather than `_zero(T)` so
+    # that label types without a `zero` method (e.g. `Symbol`) also work.
+    Node(0, _zero(S), lf, Leaf(lf.majority, [lf.majority]))
 end
 function convert(::Type{Root{S,T}}, node::LeafOrNode{S,T}) where {S,T}
     Root{S,T}(node, 0, Float64[])
