@@ -30,6 +30,17 @@
     @test apply_tree(nv[1], [0]) == "A"
     @test apply_tree(rv[1], [0]) == "A"
     @test apply_tree(rv[2], [0]) == "A"
+
+    # Symbol labels have no `zero` method (issue #234)
+    lf = Leaf(:A, [:B, :A])
+    nv = Node{Int,Symbol}[]
+    rv = Root{Int,Symbol}[]
+    push!(nv, lf)
+    push!(rv, lf)
+    push!(rv, nv[1])
+    @test apply_tree(nv[1], [0]) == :A
+    @test apply_tree(rv[1], [0]) == :A
+    @test apply_tree(rv[2], [0]) == :A
 end
 
 @testset "convert to text" begin
