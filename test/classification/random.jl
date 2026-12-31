@@ -132,6 +132,25 @@
     @test typeof(preds) == Vector{Int}
     @test length(model) == n_iterations
 
+    # AdaBoost with Symbol labels (issue #234): a stump that is a pure leaf
+    # is converted to a Node when stored, which must not require `zero(::Type{Symbol})`
+    Random.seed!(1234)
+    sym_features = rand(500, 2)
+    sym_labels = Symbol[]
+    for row in eachrow(sym_features)
+        x, y = row[1], row[2]
+        in_circle =
+            (x - 0.25)^2 + (y - 0.25)^2 < 0.05 || (x - 0.65)^2 + (y - 0.65)^2 < 0.05
+        push!(sym_labels, in_circle ? (:signal) : (:background))
+    end
+    Random.seed!(16)
+    sym_model, sym_coeffs = build_adaboost_stumps(
+        sym_labels, sym_features, 40; rng=StableRNG(1)
+    )
+    sym_preds = apply_adaboost_stumps(sym_model, sym_coeffs, sym_features)
+    @test typeof(sym_preds) == Vector{Symbol}
+    @test mean(sym_preds .== sym_labels) > 0.5
+
     """
     RNGs can look like they produce stable results, but do in fact differ when you run it many times.
     In some RNGs the problem already shows up when doing two runs and comparing those.
